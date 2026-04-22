@@ -271,6 +271,10 @@ func (c *APIClient) UploadFile(ctx context.Context, fileData []byte, filename st
 // This is used for downloading attachments via their signed download_url.
 // Downloads are limited to 100 MB to match the upload size limit.
 func (c *APIClient) DownloadFile(ctx context.Context, downloadURL string) ([]byte, error) {
+	// Relative URLs (e.g. /uploads/...) need the server base URL prepended.
+	if strings.HasPrefix(downloadURL, "/") {
+		downloadURL = c.BaseURL + downloadURL
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
 	if err != nil {
 		return nil, err
